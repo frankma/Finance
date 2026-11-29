@@ -25,11 +25,17 @@ TEMPLATE = os.path.join(HERE, 'site_index.template.html')
 @dataclass(frozen=True)
 class Project(object):
     slug: str  # its folder on the site, e.g. card-games
-    area: str  # the label beside it on the front page
-    title: str
+    section: str  # the front-page section it is listed under, a key of SECTIONS
+    title: str  # also its link in from the front page
     blurb: str
     build: Callable[[str, str, str], None]  # (folder to write, base it is served under, the site's front page)
-    enter: str = 'Open'  # the front page's link to it
+
+
+# the front page's sections, each labelled in the margin with a line on what it holds
+SECTIONS = {
+    'Games': 'Play in the page, or watch the simulations.',
+    'Volatility': 'Models you can move.',
+}
 
 
 def single_page(source: str) -> Callable[[str, str, str], None]:
@@ -50,11 +56,11 @@ PROJECTS = [
     Project('card-games', 'Games', 'Card games',
             'Blackjack, Texas hold\'em, Omaha and GuanDan against the computer, with a coach that uses only what '
             'your seat can see. Guided lessons, the rules of each game, and a lab of the simulations behind the coach.',
-            card_games, 'Play'),
+            card_games),
     Project('betting-games', 'Games', 'Betting games',
             'A thousand players, a hundred flips of a coin that pays +50% or -40%. Betting everything makes the '
             'average rich and almost everyone poor; a Kelly stake, or pooling the luck, turns the same coin into '
-            'growth.', single_page(os.path.join(HERE, 'betting_games_lab.html')), 'Open'),
+            'growth.', single_page(os.path.join(HERE, 'betting_games_lab.html'))),
     Project('sabr-smile', 'Volatility', 'SABR smile lab',
             'Move the SABR parameters and watch Hagan\'s smile, the implied density, the backbone and the vol surface '
             'respond.', single_page(os.path.join(HERE, 'sabr_smile_lab.html'))),
@@ -62,16 +68,25 @@ PROJECTS = [
 
 
 def front_page(projects: List[Project]) -> str:
+    """
+    the site's front page: the projects listed by section, in the order each section first appears
+    """
     with open(TEMPLATE, encoding='utf-8') as f:
         page = f.read()
     with open(THEME, encoding='utf-8') as f:
         theme = f.read()
-    items = '\n'.join(
-        '    <li class="project"><span class="area">%s</span><div><h2><a href="%s/">%s</a></h2><p>%s</p></div>'
-        '<a class="enter" href="%s/" aria-label="%s %s">%s</a></li>'
-        % (html.escape(p.area), p.slug, html.escape(p.title), html.escape(p.blurb), p.slug, p.enter,
-           html.escape(p.title), p.enter) for p in projects)
-    return page.replace('/*__THEME__*/', theme).replace('<!--__PROJECTS__-->', items)
+    sections = []
+    for name in dict.fromkeys(p.section for p in projects):
+        anchor = name.lower().replace(' ', '-')
+        items = '\n'.join(
+            '      <li>\n        <h3><a href="%s/">%s</a></h3>\n        <p>%s</p>\n      </li>'
+            % (p.slug, html.escape(p.title), html.escape(p.blurb)) for p in projects if p.section == name)
+        sections.append(
+            '  <section aria-labelledby="%s">\n'
+            '    <div class="side">\n      <span class="mark" id="%s">%s</span>\n      <p>%s</p>\n    </div>\n'
+            '    <ul class="items">\n%s\n    </ul>\n  </section>'
+            % (anchor, anchor, html.escape(name), html.escape(SECTIONS.get(name, '')), items))
+    return page.replace('/*__THEME__*/', theme).replace('<!--__PROJECTS__-->', '\n\n'.join(sections))
 
 
 # every page of every project carries the same way home: a small "All projects" at the top right of its column

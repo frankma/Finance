@@ -8,37 +8,41 @@
 <style>
 /*__THEME__*/
 
-/* page: one reading column; a hairline list of the projects, each with a title, what it does and its way in */
+/* page: as on the Sandbox site, a narrower reading column than the projects' own pages; each section labelled in
+   the margin column, its projects listed beside it, and each project's title its link in */
 * { box-sizing: border-box; }
-.wrap { max-width: var(--page-width); margin: 0 auto; padding: 28px 20px 56px; }
-header { margin-bottom: 40px; }
-.projects { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
-.project { display: grid; grid-template-columns: 180px minmax(0, 1fr) auto; gap: 8px 32px; align-items: baseline;
-           padding: 24px 0 26px; border-bottom: 1px solid var(--line); }
-.project .area { font: 700 13px/1.5 var(--sans); color: var(--muted); }
-.project h2 { margin: 0 0 6px; font-size: 24px; }
-.project h2 a { color: inherit; text-decoration: none; }
-.project p { margin: 0; max-width: 64ch; color: var(--muted); }
-.project .enter { justify-self: end; padding: 8px 16px; font: 700 13px/1 var(--sans); background: var(--ink);
-                  color: var(--bg); text-decoration: none; }
-footer { margin-top: 40px; padding-top: 12px; border-top: 1px solid var(--line); font: 400 12.5px/1.6 var(--sans);
+.wrap { max-width: var(--front-width); margin: 0 auto; padding: 56px 20px 48px; }
+header .lede { margin-top: 14px; }
+section { display: grid; grid-template-columns: 180px minmax(0, 700px); gap: 0 32px; border-top: 1px solid var(--line);
+          margin-top: 40px; padding-top: 16px; }
+.side p { font: 400 13px/1.5 var(--sans); color: var(--muted); margin-top: 6px; }
+ul.items { list-style: none; margin: 0; padding: 0; }
+ul.items li { padding: 14px 0 16px; border-bottom: 1px solid var(--line); }
+ul.items li:first-child { padding-top: 0; }
+ul.items li:last-child { border-bottom: 0; }
+ul.items h3 { font-size: 17px; font-weight: 700; }
+ul.items h3 a { text-decoration: underline; text-decoration-color: var(--beni); text-decoration-thickness: 1px;
+                text-underline-offset: 4px; }
+ul.items h3 a:hover, ul.items h3 a:focus-visible { color: var(--beni); }
+ul.items h3 a::after { content: " \2192"; color: var(--beni); }
+ul.items p { font-size: 15.5px; line-height: 1.6; color: var(--ink); margin-top: 4px; }
+footer { margin-top: 56px; padding-top: 16px; border-top: 1px solid var(--line); font: 400 12.5px/1.6 var(--sans);
          color: var(--faint); }
 @media (max-width: 760px) {
-  .project { grid-template-columns: minmax(0, 1fr) auto; }
-  .project .area { grid-column: 1 / -1; }
+  section { grid-template-columns: minmax(0, 1fr); }
+  .side { margin-bottom: 14px; }
 }
 </style>
 </head>
 <body>
 <div class="wrap">
   <header>
-    <span class="eyebrow">Finance · interactive pages</span>
     <h1>Experiments you can run in the browser</h1>
     <p class="lede">Each page here is built from the Python in the Finance repository: models you can move and games you can play, with the numbers coming from the code itself.</p>
   </header>
-  <ul class="projects">
+
 <!--__PROJECTS__-->
-  </ul>
+
   <footer>Built from <a href="https://github.com/frankma/Finance">github.com/frankma/Finance</a> by <code>viz/build_site.py</code> on every change to master.</footer>
 </div>
 </body>

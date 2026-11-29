@@ -97,7 +97,11 @@ class TestTheme(TestCase):
         self.assertEqual(set(rules), {'viz/sabr_smile_lab.html', 'viz/card_games_lab.template.html',
                                       'viz/betting_games_lab.template.html', 'viz/site_index.template.html',
                                       'src/CardGames/Play/static/common.css'})
+        front = rules.pop('viz/site_index.template.html')
         self.assertEqual(set(rules.values()), {'var(--page-width)'})
+        # the front page alone is a narrower reading column, as on the Sandbox site
+        self.assertEqual(front, 'var(--front-width)')
+        self.assertIn('--front-width: 920px;', self.theme)
         self.assertIn('--page-width: 1200px;', read('viz/sabr_smile_lab.html'), 'the SABR page carries its own copy.')
 
     def test_line_lengths(self):

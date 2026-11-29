@@ -3,7 +3,7 @@ import re
 from tempfile import TemporaryDirectory
 from unittest import TestCase
 
-from viz.build_site import PROJECTS, Project, add_home_link, build, single_page
+from viz.build_site import PROJECTS, SECTIONS, Project, add_home_link, build, front_page, single_page
 
 __author__ = 'frank.ma'
 
@@ -40,6 +40,31 @@ class TestBuildSite(TestCase):
                 self.assertIn('<a href="/Finance/" style="color: var(--muted);">All projects</a>', text, path)
             self.assertTrue(os.path.exists(os.path.join(out, 'card-games', 'static', 'cardgames.zip')))
             self.assertTrue(os.path.exists(os.path.join(out, '.nojekyll')))
+
+    def test_the_front_page_lists_projects_by_section(self):
+        # like the Sandbox site: one section per area, labelled in the margin with a beni square and a line on what
+        # it holds; each project's title is its link in, with no separate Play or Open button
+        front = front_page(PROJECTS)
+        sections = list(dict.fromkeys(p.section for p in PROJECTS))
+        self.assertEqual(sections, ['Games', 'Volatility'])
+        blocks = re.findall(r'<section aria-labelledby="([^"]+)">(.*?)</section>', front, re.S)
+        self.assertEqual(len(blocks), len(sections))
+        for name, (anchor, block) in zip(sections, blocks):
+            self.assertIn('<span class="mark" id="%s">%s</span>' % (anchor, name), block)
+            self.assertIn('<p>%s</p>' % SECTIONS[name], block, 'each section says what it holds.')
+            for p in PROJECTS:
+                link = '<h3><a href="%s/">%s</a></h3>' % (p.slug, p.title)
+                self.assertEqual(link in block, p.section == name, p.slug)
+        self.assertNotIn('class="enter"', front)
+        self.assertIsNone(re.search(r'>(Play|Open)</a>', front), 'the title is the way in.')
+
+    def test_sections_keep_the_order_they_first_appear_in(self):
+        page = single_page(__file__)
+        projects = [Project('a', 'Games', 'A', '', page), Project('b', 'Volatility', 'B', '', page),
+                    Project('c', 'Games', 'C', '', page)]
+        front = front_page(projects)
+        self.assertLess(front.index('href="c/"'), front.index('id="volatility"'), 'c joins the Games section.')
+        self.assertEqual(front.count('<section'), 2)
 
     def test_projects_need_their_own_folders(self):
         page = single_page(__file__)
