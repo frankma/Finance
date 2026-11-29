@@ -3,7 +3,7 @@ import re
 from tempfile import TemporaryDirectory
 from unittest import TestCase
 
-from viz.build_site import PROJECTS, SECTIONS, Project, add_home_link, build, front_page, single_page
+from viz.build_site import PROJECTS, SECTIONS, TEMPLATE, Project, add_home_link, build, front_page, single_page
 
 __author__ = 'frank.ma'
 
@@ -57,6 +57,12 @@ class TestBuildSite(TestCase):
                 self.assertEqual(link in block, p.section == name, p.slug)
         self.assertNotIn('class="enter"', front)
         self.assertIsNone(re.search(r'>(Play|Open)</a>', front), 'the title is the way in.')
+
+    def test_the_front_page_headline_fits_the_colour_budget(self):
+        # the page is short, so a full-size beni h1 was 16% of the non-paper pixels on its own; at 28px the whole page
+        # measured 9.7% (light) and 9.8% (dark) against the skill's 10% accent limit
+        with open(TEMPLATE, encoding='utf-8') as f:
+            self.assertIn('header h1 { font-size: 28px; }', f.read())
 
     def test_sections_keep_the_order_they_first_appear_in(self):
         page = single_page(__file__)
