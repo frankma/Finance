@@ -101,7 +101,7 @@ class TestTheme(TestCase):
         self.assertEqual(set(rules.values()), {'var(--page-width)'})
         # the front page alone is a narrower reading column, as on the Sandbox site
         self.assertEqual(front, 'var(--front-width)')
-        self.assertIn('--front-width: 920px;', self.theme)
+        self.assertIn('--front-width: 960px;', self.theme)  # 920px of content inside 20px padding, as on Sandbox
         self.assertIn('--page-width: 1200px;', read('viz/sabr_smile_lab.html'), 'the SABR page carries its own copy.')
 
     def test_line_lengths(self):
