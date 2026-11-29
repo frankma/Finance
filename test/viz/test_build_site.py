@@ -58,11 +58,11 @@ class TestBuildSite(TestCase):
         self.assertNotIn('class="enter"', front)
         self.assertIsNone(re.search(r'>(Play|Open)</a>', front), 'the title is the way in.')
 
-    def test_the_front_page_headline_fits_the_colour_budget(self):
-        # the page is short, so a full-size beni h1 was 16% of the non-paper pixels on its own; at 28px the whole page
-        # measured 9.7% (light) and 9.8% (dark) against the skill's 10% accent limit
+    def test_the_front_page_headline_is_the_theme_size(self):
+        # the same headline size as on Sandbox, the theme's own; it puts this short page over the 10% beni budget,
+        # an exception chosen over a smaller title
         with open(TEMPLATE, encoding='utf-8') as f:
-            self.assertIn('header h1 { font-size: 28px; }', f.read())
+            self.assertIsNone(re.search(r'h1 \{[^}]*font-size', f.read()), 'the front page sets no headline size.')
 
     def test_sections_keep_the_order_they_first_appear_in(self):
         page = single_page(__file__)
